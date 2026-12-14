@@ -1,0 +1,2024 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>圣诞礼物心意匹配测试</title>
+  <style>
+    :root {
+      --velvet: #133A2A;
+      --velvet-deep: #0B2319;
+      --velvet-light: #1C503B;
+      --gold: #D4AF37;
+      --gold-soft: #F3E5AB;
+      --gold-dim: rgba(212, 175, 55, 0.28);
+      --cream: #FFFDF9;
+      --cream-warm: #F8F3E8;
+      --ink: #1D2B24;
+      --ink-muted: #5A6B62;
+      --berry: #9E2A2B;
+      --shadow-card: 0 14px 36px rgba(11, 35, 25, 0.24);
+      --radius-lg: 22px;
+      --radius-md: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Helvetica Neue", sans-serif;
+      background: radial-gradient(circle at 50% 0%, #1D523C 0%, var(--velvet) 48%, var(--velvet-deep) 100%);
+      color: var(--cream);
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    /* Subtle velvet texture & snow dots */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        radial-gradient(rgba(255, 253, 249, 0.08) 1px, transparent 1px),
+        radial-gradient(rgba(212, 175, 55, 0.09) 1px, transparent 1px);
+      background-size: 46px 46px, 72px 72px;
+      background-position: 0 0, 22px 26px;
+      z-index: 0;
+    }
+
+    .app-shell {
+      position: relative;
+      z-index: 1;
+      max-width: 480px;
+      min-height: 100vh;
+      margin: 0 auto;
+      padding: 16px 16px 36px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .view {
+      display: none;
+      flex-direction: column;
+      flex: 1;
+      animation: fadeSlideIn 0.32s ease-out;
+    }
+
+    .view.active {
+      display: flex;
+    }
+
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Home View */
+    .home-header {
+      text-align: center;
+      padding: 18px 8px 14px;
+    }
+
+    .pill-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--gold-dim);
+      background: rgba(212, 175, 55, 0.12);
+      color: var(--gold-soft);
+      font-size: 12px;
+      letter-spacing: 0.06em;
+      font-weight: 600;
+    }
+
+    .home-emblem {
+      margin: 16px auto 10px;
+      width: 118px;
+      height: 118px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .home-title {
+      margin: 4px 0 8px;
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      color: var(--cream);
+      text-shadow: 0 2px 10px rgba(0,0,0,0.25);
+    }
+
+    .home-title span {
+      color: var(--gold);
+    }
+
+    .home-subtitle {
+      margin: 0 auto;
+      max-width: 340px;
+      font-size: 14px;
+      color: rgba(255, 253, 249, 0.84);
+    }
+
+    .entry-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin-top: 22px;
+    }
+
+    .entry-card {
+      position: relative;
+      width: 100%;
+      text-align: left;
+      background: linear-gradient(145deg, rgba(255, 253, 249, 0.98) 0%, #F7F1E3 100%);
+      color: var(--ink);
+      border: 1.5px solid var(--gold);
+      border-radius: var(--radius-lg);
+      padding: 18px 18px;
+      box-shadow: var(--shadow-card);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      transition: transform 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .entry-card:active {
+      transform: scale(0.985);
+    }
+
+    .entry-icon {
+      width: 54px;
+      height: 54px;
+      border-radius: 16px;
+      background: var(--velvet);
+      border: 1px solid var(--gold);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .entry-body {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .entry-tag {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--velvet);
+      background: rgba(212, 175, 55, 0.24);
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-bottom: 4px;
+    }
+
+    .entry-title {
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--velvet-deep);
+      margin: 0 0 3px;
+    }
+
+    .entry-desc {
+      font-size: 12.5px;
+      color: var(--ink-muted);
+      margin: 0;
+    }
+
+    .entry-arrow {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: rgba(19, 58, 42, 0.08);
+      color: var(--velvet);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+
+    .home-tips {
+      margin-top: 20px;
+      padding: 14px 16px;
+      border-radius: var(--radius-md);
+      background: rgba(11, 35, 25, 0.45);
+      border: 1px solid rgba(212, 175, 55, 0.22);
+      font-size: 12.5px;
+      color: rgba(255, 253, 249, 0.8);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .home-tips strong {
+      color: var(--gold-soft);
+    }
+
+    /* Quiz View */
+    .quiz-topbar {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: rgba(11, 35, 25, 0.88);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      margin: -16px -16px 14px;
+      padding: 12px 16px 10px;
+      border-bottom: 1px solid rgba(212, 175, 55, 0.22);
+    }
+
+    .quiz-nav-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .btn-ghost {
+      background: rgba(255, 253, 249, 0.08);
+      border: 1px solid rgba(255, 253, 249, 0.16);
+      color: var(--cream);
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .edition-pill {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--gold-soft);
+      letter-spacing: 0.04em;
+    }
+
+    .progress-counter {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--gold);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(255, 253, 249, 0.14);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--gold) 0%, #F6DF8D 100%);
+      transition: width 0.28s ease;
+    }
+
+    .question-card {
+      background: var(--cream);
+      color: var(--ink);
+      border-radius: var(--radius-lg);
+      border: 1.5px solid var(--gold);
+      padding: 20px 18px 18px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .q-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .q-number {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--velvet);
+      background: rgba(212, 175, 55, 0.25);
+      padding: 3px 10px;
+      border-radius: 999px;
+      letter-spacing: 0.04em;
+    }
+
+    .q-bonus {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--berry);
+      background: rgba(158, 42, 43, 0.1);
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    .q-text {
+      margin: 0 0 16px;
+      font-size: 17.5px;
+      font-weight: 700;
+      line-height: 1.5;
+      color: var(--velvet-deep);
+    }
+
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .option-btn {
+      width: 100%;
+      text-align: left;
+      background: var(--cream-warm);
+      border: 1.5px solid rgba(19, 58, 42, 0.14);
+      border-radius: var(--radius-md);
+      padding: 13px 14px;
+      min-height: 52px;
+      display: flex;
+      align-items: flex-start;
+      gap: 11px;
+      cursor: pointer;
+      color: var(--ink);
+      font-size: 14.5px;
+      line-height: 1.48;
+      transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+    }
+
+    .option-btn:active {
+      transform: scale(0.99);
+    }
+
+    .option-btn.selected {
+      background: rgba(212, 175, 55, 0.22);
+      border-color: var(--gold);
+      box-shadow: 0 0 0 1px var(--gold);
+    }
+
+    .option-letter {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--velvet);
+      color: var(--gold-soft);
+      font-size: 12px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .option-btn.selected .option-letter {
+      background: var(--gold);
+      color: var(--velvet-deep);
+    }
+
+    .quiz-footer {
+      margin-top: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .btn-prev {
+      background: transparent;
+      border: 1px solid rgba(255, 253, 249, 0.28);
+      color: var(--cream);
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-prev:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    /* Unboxing View */
+    .unboxing-view {
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 40px 16px;
+    }
+
+    .box-shake {
+      animation: wobble 0.7s ease-in-out infinite;
+    }
+
+    @keyframes wobble {
+      0%, 100% { transform: rotate(0deg) scale(1); }
+      25% { transform: rotate(-5deg) scale(1.04); }
+      75% { transform: rotate(5deg) scale(1.04); }
+    }
+
+    .unboxing-title {
+      margin-top: 18px;
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--gold-soft);
+    }
+
+    .unboxing-sub {
+      margin-top: 6px;
+      font-size: 13.5px;
+      color: rgba(255, 253, 249, 0.78);
+    }
+
+    /* Result View */
+    .result-hero-svg {
+      display: flex;
+      justify-content: center;
+      margin: 4px auto 10px;
+    }
+
+    .result-primary-card {
+      position: relative;
+      background: linear-gradient(160deg, #FFFDF9 0%, #F7EFE0 100%);
+      color: var(--ink);
+      border-radius: var(--radius-lg);
+      border: 2px solid var(--gold);
+      padding: 20px 18px;
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
+    }
+
+    .result-primary-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 5px;
+      background: linear-gradient(90deg, var(--velvet) 0%, var(--gold) 50%, var(--velvet) 100%);
+    }
+
+    .match-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .match-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--velvet);
+      color: var(--gold-soft);
+      font-size: 12px;
+      font-weight: 800;
+      padding: 4px 11px;
+      border-radius: 999px;
+      letter-spacing: 0.04em;
+    }
+
+    .match-score-pill {
+      font-size: 22px;
+      font-weight: 900;
+      color: var(--berry);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .match-score-pill small {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink-muted);
+      margin-right: 4px;
+    }
+
+    .gift-name {
+      margin: 4px 0 6px;
+      font-size: 21px;
+      font-weight: 900;
+      color: var(--velvet-deep);
+      line-height: 1.32;
+    }
+
+    .gift-vibe {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      color: #8A6B16;
+      background: rgba(212, 175, 55, 0.18);
+      padding: 2px 10px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+    }
+
+    .insight-block {
+      background: rgba(19, 58, 42, 0.05);
+      border-left: 3px solid var(--velvet);
+      border-radius: 0 10px 10px 0;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+    }
+
+    .insight-block.tip {
+      background: rgba(212, 175, 55, 0.14);
+      border-left-color: var(--gold);
+      margin-bottom: 0;
+    }
+
+    .insight-title {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--velvet);
+      margin-bottom: 3px;
+    }
+
+    .insight-block.tip .insight-title {
+      color: #7D5E0D;
+    }
+
+    .insight-text {
+      margin: 0;
+      font-size: 13.5px;
+      color: var(--ink);
+      line-height: 1.55;
+    }
+
+    .alt-section-title {
+      margin: 18px 2px 10px;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--gold-soft);
+      letter-spacing: 0.04em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .alt-section-title::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: rgba(212, 175, 55, 0.3);
+    }
+
+    .alt-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .alt-card {
+      background: rgba(255, 253, 249, 0.95);
+      color: var(--ink);
+      border: 1px solid rgba(212, 175, 55, 0.65);
+      border-radius: var(--radius-md);
+      padding: 13px 15px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 6px 18px rgba(11, 35, 25, 0.18);
+    }
+
+    .alt-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .alt-rank {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--velvet);
+      opacity: 0.8;
+      margin-bottom: 2px;
+    }
+
+    .alt-gift-name {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--velvet-deep);
+      margin: 0 0 2px;
+    }
+
+    .alt-note {
+      font-size: 12px;
+      color: var(--ink-muted);
+      margin: 0;
+    }
+
+    .alt-pct {
+      flex-shrink: 0;
+      min-width: 60px;
+      text-align: center;
+      padding: 7px 10px;
+      border-radius: 12px;
+      background: var(--velvet);
+      color: var(--gold-soft);
+      font-size: 16px;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      border: 1px solid var(--gold);
+    }
+
+    .result-actions {
+      margin-top: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .btn-primary-gold {
+      width: 100%;
+      padding: 14px 18px;
+      border-radius: 999px;
+      border: none;
+      background: linear-gradient(135deg, #E4C158 0%, var(--gold) 55%, #B89122 100%);
+      color: var(--velvet-deep);
+      font-size: 15.5px;
+      font-weight: 900;
+      letter-spacing: 0.03em;
+      box-shadow: 0 8px 22px rgba(212, 175, 55, 0.34);
+      cursor: pointer;
+    }
+
+    .btn-primary-gold:active {
+      transform: scale(0.985);
+    }
+
+    .btn-secondary-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .btn-outline {
+      padding: 11px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 253, 249, 0.32);
+      background: rgba(255, 253, 249, 0.08);
+      color: var(--cream);
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Poster Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(7, 22, 16, 0.84);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 390px;
+      background: var(--cream);
+      color: var(--ink);
+      border-radius: var(--radius-lg);
+      border: 2px solid var(--gold);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      max-height: 92vh;
+      overflow-y: auto;
+    }
+
+    .modal-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--velvet-deep);
+      margin: 0;
+    }
+
+    .poster-preview-img {
+      width: 100%;
+      height: auto;
+      border-radius: 12px;
+      border: 1px solid rgba(19, 58, 42, 0.16);
+      box-shadow: 0 8px 20px rgba(0,0,0,0.14);
+    }
+
+    .modal-hint {
+      font-size: 12px;
+      color: var(--ink-muted);
+      margin: 0;
+      text-align: center;
+    }
+
+    .modal-actions {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .btn-modal-close {
+      padding: 11px;
+      border-radius: 999px;
+      border: 1px solid rgba(19, 58, 42, 0.25);
+      background: #fff;
+      color: var(--velvet);
+      font-weight: 700;
+      font-size: 13.5px;
+      cursor: pointer;
+    }
+
+    .btn-modal-dl {
+      padding: 11px;
+      border-radius: 999px;
+      border: none;
+      background: var(--velvet);
+      color: var(--gold-soft);
+      font-weight: 800;
+      font-size: 13.5px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- VIEW 1: HOME -->
+    <section id="view-home" class="view active">
+      <div class="home-header">
+        <div class="pill-badge">🎄 2026 圣诞丝绒盲盒 · 单人独立测试</div>
+        <div class="home-emblem" aria-hidden="true">
+          <svg viewBox="0 0 120 120" width="114" height="114">
+            <circle cx="60" cy="60" r="54" fill="#0B2319" stroke="#D4AF37" stroke-width="2" stroke-dasharray="4 4"/>
+            <!-- Gift Box -->
+            <rect x="28" y="52" width="64" height="44" rx="8" fill="#1C503B" stroke="#D4AF37" stroke-width="2.2"/>
+            <rect x="54" y="52" width="12" height="44" fill="#D4AF37"/>
+            <!-- Lid -->
+            <rect x="23" y="40" width="74" height="15" rx="6" fill="#133A2A" stroke="#D4AF37" stroke-width="2.2"/>
+            <rect x="54" y="40" width="12" height="15" fill="#F3E5AB"/>
+            <!-- Bow -->
+            <path d="M60 40 C46 22, 30 28, 38 40 Z" fill="#D4AF37"/>
+            <path d="M60 40 C74 22, 90 28, 82 40 Z" fill="#D4AF37"/>
+            <circle cx="60" cy="40" r="5" fill="#F3E5AB"/>
+            <!-- Sparkles -->
+            <path d="M22 28 L24 33 L29 35 L24 37 L22 42 L20 37 L15 35 L20 33 Z" fill="#F3E5AB"/>
+            <path d="M98 24 L99.5 28 L103.5 29.5 L99.5 31 L98 35 L96.5 31 L92.5 29.5 L96.5 28 Z" fill="#D4AF37"/>
+            <circle cx="95" cy="84" r="2.5" fill="#F3E5AB"/>
+          </svg>
+        </div>
+        <h1 class="home-title">圣诞礼物<span>心意匹配</span>测试</h1>
+        <p class="home-subtitle">22 道生活细节与潜意识投射题，不剧透、不尬问，精准匹配最让 Ta 心动的圣诞盲盒好礼</p>
+      </div>
+
+      <div class="entry-stack">
+        <button id="btn-start-male" class="entry-card" type="button">
+          <div class="entry-icon" aria-hidden="true">
+            <svg viewBox="0 0 40 40" width="32" height="32">
+              <circle cx="20" cy="15" r="7" fill="#F3E5AB"/>
+              <path d="M12 14 C12 8, 28 8, 28 14 C25 11, 15 11, 12 14 Z" fill="#133A2A"/>
+              <path d="M9 35 C9 26, 31 26, 31 35 Z" fill="#D4AF37"/>
+              <rect x="16" y="27" width="8" height="3" rx="1.5" fill="#9E2A2B"/>
+            </svg>
+          </div>
+          <div class="entry-body">
+            <span class="entry-tag">男版 · 22题深度匹配</span>
+            <h2 class="entry-title">测测送男生的圣诞礼物</h2>
+            <p class="entry-desc">替男朋友/暗恋男生测试，或男生自测生成暗示海报</p>
+          </div>
+          <div class="entry-arrow">→</div>
+        </button>
+
+        <button id="btn-start-female" class="entry-card" type="button">
+          <div class="entry-icon" aria-hidden="true">
+            <svg viewBox="0 0 40 40" width="32" height="32">
+              <circle cx="20" cy="16" r="7" fill="#FFFDF9"/>
+              <path d="M11 17 C11 7, 29 7, 29 17 C29 22, 31 24, 28 24 C27 16, 13 16, 12 24 C9 24, 11 22, 11 17 Z" fill="#D4AF37"/>
+              <path d="M10 35 C10 26, 30 26, 30 35 Z" fill="#9E2A2B"/>
+              <circle cx="20" cy="9" r="2.2" fill="#F3E5AB"/>
+            </svg>
+          </div>
+          <div class="entry-body">
+            <span class="entry-tag">女版 · 22题深度匹配</span>
+            <h2 class="entry-title">测测送女生的圣诞礼物</h2>
+            <p class="entry-desc">替女朋友/心仪女生测试，或女生自测转发给对象抄作业</p>
+          </div>
+          <div class="entry-arrow">→</div>
+        </button>
+      </div>
+
+      <div class="home-tips">
+        <div>🎁 <strong>单人独立完成</strong>：无需双人同步，凭直觉选出最贴近日常的状态。</div>
+        <div>✨ <strong>精准百分比输出</strong>：揭晓 1 个最佳天命礼物 + 2 个高契合备选清单。</div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: QUIZ -->
+    <section id="view-quiz" class="view">
+      <div class="quiz-topbar">
+        <div class="quiz-nav-row">
+          <button id="btn-quit-quiz" class="btn-ghost" type="button">← 返回首页</button>
+          <span id="quiz-edition-label" class="edition-pill">男生版</span>
+          <span id="quiz-progress-text" class="progress-counter">1 / 22</span>
+        </div>
+        <div class="progress-track">
+          <div id="quiz-progress-bar" class="progress-fill"></div>
+        </div>
+      </div>
+
+      <div class="question-card">
+        <div class="q-meta">
+          <span id="q-number-badge" class="q-number">QUESTION 01</span>
+          <span id="q-bonus-badge" class="q-bonus" style="display:none;">✨ 直觉加权题</span>
+        </div>
+        <h2 id="q-text" class="q-text"></h2>
+        <div id="options-list" class="options-list"></div>
+      </div>
+
+      <div class="quiz-footer">
+        <button id="btn-prev-question" class="btn-prev" type="button">← 上一题</button>
+        <span style="font-size:12px; color:rgba(255,253,249,0.62);">点击选项自动进入下一题</span>
+      </div>
+    </section>
+
+    <!-- VIEW 3: UNBOXING TRANSITION -->
+    <section id="view-unboxing" class="view unboxing-view">
+      <div class="box-shake" aria-hidden="true">
+        <svg viewBox="0 0 120 120" width="120" height="120">
+          <rect x="26" y="48" width="68" height="48" rx="9" fill="#1C503B" stroke="#D4AF37" stroke-width="2.5"/>
+          <rect x="54" y="48" width="12" height="48" fill="#D4AF37"/>
+          <rect x="21" y="36" width="78" height="16" rx="6" fill="#133A2A" stroke="#D4AF37" stroke-width="2.5"/>
+          <rect x="54" y="36" width="12" height="16" fill="#F3E5AB"/>
+          <path d="M60 36 C44 16, 26 24, 36 36 Z" fill="#D4AF37"/>
+          <path d="M60 36 C76 16, 94 24, 84 36 Z" fill="#D4AF37"/>
+          <circle cx="60" cy="36" r="5.5" fill="#F3E5AB"/>
+        </svg>
+      </div>
+      <div class="unboxing-title">正在拆开圣诞丝绒盲盒…</div>
+      <div class="unboxing-sub">正在汇总 6 大心意维度与直觉偏好</div>
+    </section>
+
+    <!-- VIEW 4: RESULT -->
+    <section id="view-result" class="view">
+      <!-- Q版拆礼物盒小人 SVG 插画 -->
+      <div class="result-hero-svg" aria-hidden="true">
+        <svg id="chibi-svg" viewBox="0 0 280 156" width="268" height="150">
+          <!-- Soft golden halo -->
+          <ellipse cx="140" cy="136" rx="108" ry="12" fill="rgba(11, 35, 25, 0.55)"/>
+          <circle cx="140" cy="74" r="62" fill="rgba(212, 175, 55, 0.10)" stroke="rgba(212, 175, 55, 0.3)" stroke-width="1" stroke-dasharray="4 4"/>
+
+          <!-- Twinkling stars -->
+          <path d="M44 38 L46.5 44 L52.5 46.5 L46.5 49 L44 55 L41.5 49 L35.5 46.5 L41.5 44 Z" fill="#F3E5AB"/>
+          <path d="M236 32 L238 37 L243 39 L238 41 L236 46 L234 41 L229 39 L234 37 Z" fill="#D4AF37"/>
+          <circle cx="62" cy="86" r="2.5" fill="#F3E5AB"/>
+          <circle cx="220" cy="92" r="3" fill="#F3E5AB"/>
+
+          <!-- Q-version Chibi Character (left-center, leaning happily toward gift box) -->
+          <!-- Santa Hat -->
+          <path d="M78 44 C82 22, 110 18, 122 36 L114 48 Z" fill="#9E2A2B" stroke="#D4AF37" stroke-width="1.5"/>
+          <circle cx="124" cy="36" r="5" fill="#FFFDF9"/>
+          <rect x="74" y="42" width="42" height="9" rx="4.5" fill="#FFFDF9"/>
+          <!-- Chibi Head -->
+          <circle cx="95" cy="68" r="23" fill="#FFE7D6" stroke="#133A2A" stroke-width="1.8"/>
+          <!-- Hair bangs -->
+          <path d="M73 63 C75 49, 115 49, 117 63 C110 56, 102 58, 95 55 C88 58, 80 56, 73 63 Z" fill="#2A211E"/>
+          <!-- Rosy cheeks & happy eyes -->
+          <ellipse cx="83" cy="72" rx="4" ry="2.2" fill="#F4A3A3" opacity="0.75"/>
+          <ellipse cx="107" cy="72" rx="4" ry="2.2" fill="#F4A3A3" opacity="0.75"/>
+          <path d="M82 66 Q86 62 90 66" fill="none" stroke="#2A211E" stroke-width="2.2" stroke-linecap="round"/>
+          <path d="M100 66 Q104 62 108 66" fill="none" stroke="#2A211E" stroke-width="2.2" stroke-linecap="round"/>
+          <path d="M91 74 Q95 79 99 74" fill="none" stroke="#9E2A2B" stroke-width="2" stroke-linecap="round"/>
+          <!-- Chibi Body (Velvet sweater) -->
+          <path d="M76 92 C76 86, 114 86, 114 92 L119 125 C119 129, 71 129, 71 125 Z" fill="#1C503B" stroke="#D4AF37" stroke-width="1.8"/>
+          <!-- Scarf -->
+          <rect x="78" y="87" width="34" height="8" rx="4" fill="#D4AF37"/>
+          <path d="M84 94 L80 112 L88 112 L91 94 Z" fill="#F3E5AB"/>
+          <!-- Chibi Arms reaching to open box -->
+          <path d="M112 96 Q128 96 135 90" fill="none" stroke="#FFE7D6" stroke-width="7" stroke-linecap="round"/>
+          <circle cx="136" cy="90" r="4.5" fill="#FFE7D6"/>
+
+          <!-- Opened Velvet Gift Box (right-center) -->
+          <!-- Box Back/Inside glow -->
+          <polygon points="136,84 214,84 206,72 144,72" fill="#F3E5AB"/>
+          <!-- Tilted Lid -->
+          <g transform="translate(198, 60) rotate(22)">
+            <rect x="-32" y="-12" width="66" height="14" rx="4" fill="#133A2A" stroke="#D4AF37" stroke-width="2"/>
+            <rect x="-5" y="-12" width="10" height="14" fill="#D4AF37"/>
+            <path d="M0 -12 C-10 -24, -22 -18, -14 -12 Z" fill="#D4AF37"/>
+            <path d="M0 -12 C10 -24, 22 -18, 14 -12 Z" fill="#D4AF37"/>
+          </g>
+          <!-- Box Body -->
+          <rect x="136" y="84" width="78" height="48" rx="7" fill="#133A2A" stroke="#D4AF37" stroke-width="2.2"/>
+          <rect x="169" y="84" width="12" height="48" fill="#D4AF37"/>
+          <rect x="136" y="102" width="78" height="9" fill="#D4AF37" opacity="0.9"/>
+          <!-- Heart & sparkles popping out -->
+          <path d="M174 52 C174 46, 183 45, 184 51 C185 45, 194 46, 194 52 C194 59, 184 66, 184 66 C184 66, 174 59, 174 52 Z" fill="#9E2A2B" stroke="#F3E5AB" stroke-width="1.2"/>
+          <path d="M156 54 L158 59 L163 61 L158 63 L156 68 L154 63 L149 61 L154 59 Z" fill="#F3E5AB"/>
+        </svg>
+      </div>
+
+      <!-- Primary Match Card -->
+      <div class="result-primary-card">
+        <div class="match-header">
+          <span class="match-label">🎁 最佳天命答案</span>
+          <div class="match-score-pill"><small>匹配度</small><span id="res-top-pct">92%</span></div>
+        </div>
+        <h2 id="res-top-gift" class="gift-name"></h2>
+        <div id="res-top-vibe" class="gift-vibe"></div>
+
+        <div class="insight-block">
+          <div class="insight-title">💭 心理解读</div>
+          <p id="res-top-reading" class="insight-text"></p>
+        </div>
+
+        <div class="insight-block tip">
+          <div class="insight-title">✨ 送礼小心机</div>
+          <p id="res-top-tip" class="insight-text"></p>
+        </div>
+      </div>
+
+      <!-- 2 Alternative Answers -->
+      <div class="alt-section-title">高契合备选清单</div>
+      <div id="res-alt-list" class="alt-grid"></div>
+
+      <div class="result-actions">
+        <button id="btn-gen-poster" class="btn-primary-gold" type="button">📸 生成圣诞结果海报（保存/转发）</button>
+        <div class="btn-secondary-row">
+          <button id="btn-retry-same" class="btn-outline" type="button">重新测本版</button>
+          <button id="btn-switch-edition" class="btn-outline" type="button">换测另一版</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Poster Modal -->
+  <div id="poster-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="poster-modal-title">
+    <div class="modal-box">
+      <h3 id="poster-modal-title" class="modal-title">🎄 你的圣诞礼物匹配海报</h3>
+      <img id="poster-preview-img" class="poster-preview-img" alt="圣诞礼物匹配结果海报" />
+      <p class="modal-hint">点击下方按钮直接下载，或长按上方图片保存转发</p>
+      <div class="modal-actions">
+        <button id="btn-close-modal" class="btn-modal-close" type="button">关闭</button>
+        <button id="btn-download-poster" class="btn-modal-dl" type="button">保存海报图片</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const MALE_RESULTS = {
+      M1: {
+        name: "降噪头戴式蓝牙耳机（或客制化机械键盘）",
+        vibe: "桌面沉浸极客流",
+        reading: "他享受独处时百分百的专注与掌控感，一个安静、秩序感十足的桌面小世界，是他最快充电回血的精神角落。",
+        tip: "选深空灰或哑光黑配色最稳妥；提前配对好蓝牙或在键帽里藏一颗圣诞红/金个性化键帽，拆盒瞬间直接拉满惊喜。"
+      },
+      M2: {
+        name: "木质调男士淡香水（如大地/乌木雪松调）",
+        vibe: "氛围感型男流",
+        reading: "他对审美与分寸感极其敏锐，不需要浮夸的堆砌，高级克制的木质气息最能衬托他沉稳又迷人的个人气质。",
+        tip: "尽量避开甜腻果香，优选雪松、岩兰草或乌木调；喷一点在手写贺卡的火漆印上，拆礼物的瞬间氛围感直接拉满。"
+      },
+      M3: {
+        name: "纯羊绒保暖围巾（或极简真皮卡包礼盒）",
+        vibe: "低调质感实用流",
+        reading: "比起转瞬即逝的新鲜感，他更看重每天都能贴身使用、越用越顺手的陪伴感，务实而长情是他骨子里的底色。",
+        tip: "深灰、藏青或燕麦色最百搭；在礼盒内侧夹一张手写小卡片，写上“冬天出门记得系好”，比任何华丽辞藻都戳他。"
+      },
+      M4: {
+        name: "Switch 热门游戏卡带（或限量版桌面潮玩摆件）",
+        vibe: "童心快乐玩家流",
+        reading: "无论年纪多大，他心里都住着一个热爱新鲜、容易被好玩事物点亮的大男孩，快乐本身就是他最看重的价值。",
+        tip: "如果是双人可玩的卡带，拆开时直接说一句“今晚陪你打两局”，快乐会直接翻倍。"
+      },
+      M5: {
+        name: "骨传导运动耳机（或便携迷你筋膜枪）",
+        vibe: "能量荷尔蒙运动流",
+        reading: "他把活力与身体状态看得很重，喜欢利落、耐造、能跟着自己一起动起来的装备，热气腾腾地生活是他的主旋律。",
+        tip: "选轻量防水款式最实用；顺便约好周末一起去散步或夜跑，把礼物直接带进你们的共同日常。"
+      },
+      M6: {
+        name: "智能热敷颈椎按摩仪（或桌面意式/手冲咖啡礼盒）",
+        vibe: "居家松弛治愈流",
+        reading: "他在外面或许一直扛着节奏往前走，内心其实很渴望下班回到家能彻底卸下防备，被温暖细心地照顾到。",
+        tip: "提前帮他充好电（或配好他喜欢的风味挂耳/咖啡豆），递给他时说一句“辛苦啦，今晚交给我”。"
+      }
+    };
+
+    const FEMALE_RESULTS = {
+      W1: {
+        name: "圣诞限定大牌口红 / 美妆礼盒",
+        vibe: "明艳精致流",
+        reading: "她热爱把日子过得闪闪发光，精美的限定包装与恰到好处的气色点缀，能瞬间点亮她一整天的自信与好心情。",
+        tip: "避开荧光粉与死亡芭比色，优先显白的豆沙、烂番茄、砖红或暖肉桂色系；礼盒带烫金丝带包装最加分。"
+      },
+      W2: {
+        name: "极简纯银 / 18K金锁骨链或珍珠耳钉",
+        vibe: "贴身轻奢流",
+        reading: "她的审美细腻克制，很在意穿搭细节里的质感与分寸；一件能每天贴身佩戴的小饰品，就像把你的心意带在身边。",
+        tip: "选小巧细链、不过度繁复的款式最百搭日常；拆盒时主动帮她戴上，仪式感瞬间封神。"
+      },
+      W3: {
+        name: "高颜值融蜡灯 + 圣诞木质香薰蜡烛",
+        vibe: "氛围浪漫流",
+        reading: "她对光线、气味和独处空间的情绪价值极为敏感，暖黄灯光与温柔木质香交织的夜晚，最能治愈她一天的疲惫。",
+        tip: "选松木、冷杉、肉桂柑橘等冬日木质调，搭配可调光复古融蜡灯，不用明火更安全也更有电影感。"
+      },
+      W4: {
+        name: "正版 Jellycat 圣诞限定玩偶（或毛绒保暖礼盒）",
+        vibe: "软萌少女流",
+        reading: "她内心保留着一份纯真柔软的少女心，看到毛茸茸、圆溜溜的可爱小物就会瞬间融化，最吃“把她当小孩宠”的偏爱。",
+        tip: "一定要认准正版柔软手感，顺便给玩偶系上一条小丝带或挂一张写着“圣诞小跟班”的吊牌。"
+      },
+      W5: {
+        name: "高速护发吹风机（或大牌明星护肤精华礼盒）",
+        vibe: "实用宠爱流",
+        reading: "她精明又懂得爱自己，不喜欢吃灰的摆设，真正能天天提升生活幸福感与精致度的高阶好物，才会让她觉得你超懂生活。",
+        tip: "挑口碑过硬的经典款或温和修护线，再附上一句“以后吹头发我也可以帮你吹”，实用和浪漫兼得。"
+      },
+      W6: {
+        name: "复古拍立得相机 + 圣诞相纸礼盒",
+        vibe: "文艺记忆流",
+        reading: "她很珍惜相处的故事感与当下瞬间，对她而言，能把你们一起经历的冬天定格成实体照片，比什么都更有纪念意义。",
+        tip: "记得多备 2～3 盒相纸和圣诞边框贴纸，拆完礼物当场就能拍下今年冬天的第一张圣诞合影。"
+      }
+    };
+
+    const MALE_QUESTIONS = [
+      {
+        q: "如果他突然获得了一整个绝对不被打扰的周日下午，他最可能缩在哪个角落？",
+        opts: [
+          { t: "电脑桌前戴着耳机，沉浸在自己的世界里", w: { M1: 2 } },
+          { t: "站在衣帽间或镜子前挑好衣服出门喝一杯", w: { M2: 2 } },
+          { t: "找张舒服的椅子看财经/新闻，或者整理随身物品", w: { M3: 2 } },
+          { t: "躺在沙发上或者地毯上打游戏、拼积木", w: { M4: 2 } },
+          { t: "换上运动服下楼跑五公里或去球场出汗", w: { M5: 2 } },
+          { t: "泡杯热茶热咖啡，盖着毯子睡个悠长午觉", w: { M6: 2 } }
+        ]
+      },
+      {
+        q: "观察他平时用的手机壳和电脑桌面，给你的第一直觉是？",
+        opts: [
+          { t: "线条硬朗酷炫，桌面有一堆线和外设", w: { M1: 2 } },
+          { t: "素净高级，几乎没有花哨的多余图案", w: { M2: 2, M3: 1 } },
+          { t: "极其整洁有序，文件夹分类强迫症", w: { M3: 2 } },
+          { t: "有点二次元、动漫、游戏或者搞笑贴纸元素", w: { M4: 2 } },
+          { t: "防摔耐用为主，甚至有点磕碰痕迹也不在意", w: { M5: 2 } },
+          { t: "柔和温暖的色调，看起来很护眼舒服", w: { M6: 2 } }
+        ]
+      },
+      {
+        q: "他平时刷短视频时，哪类视频突然滑过去他会倒回来再看两遍？",
+        opts: [
+          { t: "桌面改造、键盘敲击声 ASMR、数码开箱", w: { M1: 2 } },
+          { t: "男装穿搭、复古机车或氛围感电影混剪", w: { M2: 2 } },
+          { t: "极简好物分享、皮具手工制作过程", w: { M3: 2 } },
+          { t: "搞笑沙雕合集、新游戏实况、盲盒拆箱", w: { M4: 2 } },
+          { t: "球星高燃集锦、户外徒步露营或体能训练", w: { M5: 2 } },
+          { t: "咖啡拉花、深夜美食制作或按摩放松科普", w: { M6: 2 } }
+        ]
+      },
+      {
+        q: "如果把他的性格比作一种材质，你觉得最贴切的是？",
+        opts: [
+          { t: "冰凉精准的拉丝铝合金", w: { M1: 2 } },
+          { t: "带着微光的深色丝绒或雪松木", w: { M2: 2 } },
+          { t: "越用越温润贴手的头层小牛皮", w: { M3: 2 } },
+          { t: "色彩鲜明、随时能弹起来的硅胶球", w: { M4: 2 } },
+          { t: "耐磨防风、拉链顺滑的冲锋衣面料", w: { M5: 2 } },
+          { t: "刚晒过太阳的厚实纯棉华夫格", w: { M6: 2 } }
+        ]
+      },
+      {
+        q: "你们一起逛街时，他最容易被什么气味或声音吸引过去？",
+        opts: [
+          { t: "机械键盘清脆的轴体敲击声", w: { M1: 2 } },
+          { t: "专柜飘出来的沉稳木质香或烟草味", w: { M2: 2 } },
+          { t: "咖啡店现磨咖啡豆的醇厚香气", w: { M6: 2, M3: 1 } },
+          { t: "游戏厅或潮玩店里热闹的音效", w: { M4: 2 } },
+          { t: "运动品牌店里清冽的薄荷运动风味", w: { M5: 2 } },
+          { t: "烘焙店刚出炉的黄油面包香", w: { M6: 2 } }
+        ]
+      },
+      {
+        q: "冬天冷风吹过来时，你观察他最常做的小动作是？",
+        opts: [
+          { t: "把卫衣帽子戴起来，插兜低头听歌走路", w: { M1: 2 } },
+          { t: "立起大衣领子，顺手理一下头发保持风度", w: { M2: 2 } },
+          { t: "把冷冰冰的双手搓一搓揣进外套口袋", w: { M3: 2 } },
+          { t: "嘴里哈着白气兴奋地和你讲看到的趣事", w: { M4: 2 } },
+          { t: "反而觉得神清气爽，走得比平时还快", w: { M5: 2 } },
+          { t: "念叨着“好冷啊回去想喝口热乎的”", w: { M6: 2 } }
+        ]
+      },
+      {
+        q: "他对“花钱买快乐”这件事，潜意识里的底线是？",
+        opts: [
+          { t: "只要参数够顶、体验够爽，电子产品值得买", w: { M1: 2 } },
+          { t: "贵一点没关系，但一定不能显得廉价土气", w: { M2: 2 } },
+          { t: "买一次能贴身用三五年的东西才划算", w: { M3: 2 } },
+          { t: "哪怕没什么实际用处，看着开心就是值", w: { M4: 2 } },
+          { t: "只要能提升身体状态和体能，花钱不犹豫", w: { M5: 2 } },
+          { t: "能让自己下班后彻底放松回血的东西最值", w: { M6: 2 } }
+        ]
+      },
+      {
+        q: "在一群朋友聚会中，如果冷场了，他通常会？",
+        opts: [
+          { t: "低头玩手机或者默默观察大家", w: { M1: 1, M3: 1 } },
+          { t: "微笑端起杯子，用一两句幽默冷笑话接住", w: { M2: 2 } },
+          { t: "照顾大家倒茶递纸，确保场面稳稳的", w: { M3: 2 } },
+          { t: "主动提议玩个小游戏或讲个离谱段子", w: { M4: 2 } },
+          { t: "约大家吃完饭一起去打台球或压马路", w: { M5: 2 } },
+          { t: "安静地剥橘子或烤肉，听大家讲就行", w: { M6: 2 } }
+        ]
+      },
+      {
+        q: "他最近在生活里最常挂在嘴边的一句“小抱怨”是？",
+        opts: [
+          { t: "“今天工作/学习环境好吵，脑袋嗡嗡的”", w: { M1: 2 } },
+          { t: "“感觉衣柜里总少了一件有质感的配饰”", w: { M2: 2 } },
+          { t: "“最近这几样日常用的旧东西该换新了”", w: { M3: 2 } },
+          { t: "“天天重复一样的生活，好无聊想找点乐子”", w: { M4: 2 } },
+          { t: "“最近久坐长肉了，得动起来了”", w: { M5: 2 } },
+          { t: "“脖子肩膀好酸啊，昨晚又没睡好”", w: { M6: 2 } }
+        ]
+      },
+      {
+        q: "假如他是一只冬天的动物，你觉得他更像？",
+        opts: [
+          { t: "戴着耳机在洞里研究东西的猫头鹰", w: { M1: 2 } },
+          { t: "优雅踩在雪地上的高冷黑豹", w: { M2: 2 } },
+          { t: "把坚果整齐码在仓库里的稳重松鼠", w: { M3: 2 } },
+          { t: "看到雪堆就一头扎进去打滚的萨摩耶", w: { M4: 2 } },
+          { t: "在山坡上撒欢奔跑的雪橇犬", w: { M5: 2 } },
+          { t: "泡在温泉里闭眼打瞌睡的卡皮巴拉", w: { M6: 2 } }
+        ]
+      },
+      {
+        q: "他平时的穿衣色系如果只能选一种主色调，最高频的是？",
+        opts: [
+          { t: "酷黑、深灰", w: { M1: 2 } },
+          { t: "大地色、深棕、墨绿", w: { M2: 2 } },
+          { t: "藏青、米白、基础黑白", w: { M3: 2 } },
+          { t: "亮色卫衣、拼接撞色或印花", w: { M4: 2 } },
+          { t: "荧光点缀、运动灰、纯白球鞋", w: { M5: 2 } },
+          { t: "燕麦色、浅灰、柔软的浅色调", w: { M6: 2 } }
+        ]
+      },
+      {
+        q: "收到你送的礼物时，他哪种表情代表“这次真的送进心坎里了”？",
+        opts: [
+          { t: "眼睛瞪大立刻研究说明书和按键", w: { M1: 2 } },
+          { t: "嘴角压不住地笑，凑近闻了又闻/试了又试", w: { M2: 2 } },
+          { t: "仔细收好，第二天出门立刻就用上了", w: { M3: 2 } },
+          { t: "像个小学生一样拿着满屋子炫耀", w: { M4: 2 } },
+          { t: "拍拍胸脯说明天就带着去锻炼/出门", w: { M5: 2 } },
+          { t: "长舒一口气把你抱住，说“你太懂我了”", w: { M6: 2 } }
+        ]
+      },
+      {
+        q: "如果他有一笔意外的 1000 元奖金且只能当天花掉，他会？",
+        opts: [
+          { t: "补齐桌面外设或升级耳机配件", w: { M1: 2 } },
+          { t: "买一瓶心仪很久的大牌香水或买件好大衣", w: { M2: 2 } },
+          { t: "给日常随身物品来一次品质大换代", w: { M3: 2 } },
+          { t: "买新出的游戏大作或整套手办盲盒", w: { M4: 2 } },
+          { t: "买双一直舍不得下手的新球鞋或装备", w: { M5: 2 } },
+          { t: "买个按摩仪或者带你吃顿超级舒服的大餐", w: { M6: 2 } }
+        ]
+      },
+      {
+        q: "他对待“仪式感”的真实态度其实是？",
+        opts: [
+          { t: "嘴上说不用搞这些，但收到酷东西会暗爽", w: { M1: 2 } },
+          { t: "很吃高级氛围和细腻的审美表达", w: { M2: 2 } },
+          { t: "更看重东西能不能长久陪伴在身边", w: { M3: 2 } },
+          { t: "只要好玩有梗，越不正经越开心", w: { M4: 2 } },
+          { t: "不太懂虚头巴脑的浪漫，实在好用就行", w: { M5: 2 } },
+          { t: "喜欢被照顾、被惦记的温暖细节", w: { M6: 2 } }
+        ]
+      },
+      {
+        q: "他的随身包/口袋里，绝对不会缺席的一样东西是？",
+        opts: [
+          { t: "无线耳机或充电宝", w: { M1: 2 } },
+          { t: "润唇膏、便携香氛或墨镜", w: { M2: 2 } },
+          { t: "身份证卡包和整齐的钥匙", w: { M3: 2 } },
+          { t: "一颗小糖果、小挂件或解压玩具", w: { M4: 2 } },
+          { t: "纸巾、运动手表或门禁卡", w: { M5: 2 } },
+          { t: "眼药水、保温杯或纸巾", w: { M6: 2 } }
+        ]
+      },
+      {
+        q: "如果用一部电影的氛围来形容他在你身边的样子，更像？",
+        opts: [
+          { t: "赛博感十足、安静专注的科幻片", w: { M1: 2 } },
+          { t: "灯光暧昧有质感的港风文艺片", w: { M2: 2 } },
+          { t: "温暖克制、细节动人的剧情片", w: { M3: 2 } },
+          { t: "脑洞大开、笑声不断的冒险动画片", w: { M4: 2 } },
+          { t: "充满汗水与荷尔蒙的热血运动片", w: { M5: 2 } },
+          { t: "节奏舒缓、像喝热汤一样的治愈系电影", w: { M6: 2 } }
+        ]
+      },
+      {
+        q: "他最讨厌收到别人送的哪种东西？",
+        opts: [
+          { t: "廉价山寨、参数拉胯的电子小垃圾", w: { M1: 2 } },
+          { t: "味道刺鼻俗气、配色土味的东西", w: { M2: 2 } },
+          { t: "用两天就坏掉、华而不实的摆设", w: { M3: 2 } },
+          { t: "太过老气沉闷、像长辈才会用的东西", w: { M4: 2 } },
+          { t: "娇气得碰都不敢碰、完全不耐造的东西", w: { M5: 2 } },
+          { t: "没有任何温度、纯凑数的敷衍礼物", w: { M6: 2 } }
+        ]
+      },
+      {
+        q: "下班/放学回来的深夜，他最渴望客厅里等待他的是？",
+        opts: [
+          { t: "一张安静发光、设备齐全的专属电脑桌", w: { M1: 2 } },
+          { t: "淡淡好闻的木质香薰和低沉音乐", w: { M2: 2 } },
+          { t: "一切井井有条、不用操心的整洁感", w: { M3: 2 } },
+          { t: "随时可以开启一局游戏的轻松氛围", w: { M4: 2 } },
+          { t: "拉伸垫和随时能放松肌肉的小工具", w: { M5: 2 } },
+          { t: "暖黄色的台灯和一杯刚好温热的水", w: { M6: 2 } }
+        ]
+      },
+      {
+        q: "你觉得以下哪种夸奖，他听了表面淡定其实心里乐开了花？",
+        opts: [
+          { t: "“你挑东西的眼光和专业度也太牛了”", w: { M1: 2 } },
+          { t: "“你今天看起来好帅，身上味道也好好闻”", w: { M2: 2 } },
+          { t: "“有你在身边特别让人安心靠谱”", w: { M3: 2 } },
+          { t: "“你怎么这么好玩，永远像个大男孩”", w: { M4: 2 } },
+          { t: "“感觉你精力永远用不完，状态真好”", w: { M5: 2 } },
+          { t: "“你辛苦啦，今天让我来照顾你吧”", w: { M6: 2 } }
+        ]
+      },
+      {
+        q: "假如他打开一个没有标签的盲盒，你希望里面跳出来的是？",
+        opts: [
+          { t: "一个充满未来科技感的金属魔方", w: { M1: 2 } },
+          { t: "一支调香高级的玻璃瓶", w: { M2: 2 } },
+          { t: "一块质感绝佳的复古皮料", w: { M3: 2 } },
+          { t: "一个歪着头做鬼脸的小人偶", w: { M4: 2 } },
+          { t: "一张通往户外的冒险通行证", w: { M5: 2 } },
+          { t: "一颗能瞬间让人放松的暖暖抱枕", w: { M6: 2 } }
+        ]
+      },
+      {
+        q: "在这个圣诞节，你最想通过礼物对他说出哪句潜台词？",
+        opts: [
+          { t: "“去享受你热爱的小世界吧，我支持你”", w: { M1: 2 } },
+          { t: "“你在我眼里永远是那个有魅力的酷男生”", w: { M2: 2 } },
+          { t: "“想让我的心意每天都贴身陪着你”", w: { M3: 2 } },
+          { t: "“希望你永远保持快乐和少年感”", w: { M4: 2 } },
+          { t: "“愿你永远活力满满，热气腾腾地生活”", w: { M5: 2 } },
+          { t: "“别太累了，在我这里你可以彻底放松”", w: { M6: 2 } }
+        ]
+      },
+      {
+        q: "最后闭眼想象他拆开礼物的那一秒，空气里是什么感觉？",
+        bonus: true,
+        opts: [
+          { t: "酷炫科技感", w: { M1: 3 } },
+          { t: "浪漫微醺感", w: { M2: 3 } },
+          { t: "踏实高级感", w: { M3: 3 } },
+          { t: "欢脱少年感", w: { M4: 3 } },
+          { t: "阳光能量感", w: { M5: 3 } },
+          { t: "温柔治愈感", w: { M6: 3 } }
+        ]
+      }
+    ];
+
+    const FEMALE_QUESTIONS = [
+      {
+        q: "周末午后阳光很好，她一个人在家最可能干什么？",
+        opts: [
+          { t: "对着镜子试新买的口红或搭配明天出门的衣服", w: { W1: 2 } },
+          { t: "整理自己的首饰盒，把小物件摆得整整齐齐", w: { W2: 2 } },
+          { t: "拉上窗帘点上香薰，放着歌发呆或看电影", w: { W3: 2 } },
+          { t: "抱着大玩偶窝在被窝里刷剧吃零食", w: { W4: 2 } },
+          { t: "认真敷个面膜、涂身体乳做全套精致护理", w: { W5: 2 } },
+          { t: "翻看以前出去玩拍的照片或者写手账", w: { W6: 2 } }
+        ]
+      },
+      {
+        q: "观察她的手机相册，占内存最多的照片类型通常是？",
+        opts: [
+          { t: "自拍、穿搭 OOTD 和修得美美的精修图", w: { W1: 2 } },
+          { t: "精致的下午茶、美甲和首饰特写", w: { W2: 2 } },
+          { t: "夕阳晚霞、咖啡馆光影和电影截图", w: { W3: 2 } },
+          { t: "路边偶遇的猫猫狗狗、可爱玩具和表情包", w: { W4: 2 } },
+          { t: "购物清单截图、护肤测评攻略和实用账单", w: { W5: 2 } },
+          { t: "充满故事感的人物抓拍和旅行风景碎片", w: { W6: 2 } }
+        ]
+      },
+      {
+        q: "如果把她比作冬日里的一杯热饮，你觉得她最像？",
+        opts: [
+          { t: "撒了亮闪闪金箔的焦糖玛奇朵", w: { W1: 2 } },
+          { t: "装在骨瓷杯里优雅温热的伯爵红茶", w: { W2: 2 } },
+          { t: "飘着肉桂和橙子清香的微醺热红酒", w: { W3: 2 } },
+          { t: "堆满棉花糖和草莓碎的粉红热可可", w: { W4: 2 } },
+          { t: "温润养胃、真材实料的桂圆红枣热奶茶", w: { W5: 2 } },
+          { t: "复古咖啡馆里现磨的手冲黑咖啡", w: { W6: 2 } }
+        ]
+      },
+      {
+        q: "你们一起走进一家百货商场，她的目光最先被哪一楼层吸走？",
+        opts: [
+          { t: "一楼灯光璀璨的美妆口红专柜", w: { W1: 2 } },
+          { t: "亮晶晶的轻奢珠宝与配饰柜台", w: { W2: 2 } },
+          { t: "摆满居家香氛、灯具和香薰的生活馆", w: { W3: 2 } },
+          { t: "毛绒公仔、盲盒和文创杂货铺", w: { W4: 2 } },
+          { t: "高端家电美容区或高端护肤专柜", w: { W5: 2 } },
+          { t: "胶片相机店、唱片店或独立书店", w: { W6: 2 } }
+        ]
+      },
+      {
+        q: "她平时买东西最容易因为什么“瞬间剁手”？",
+        opts: [
+          { t: "“这个包装礼盒也太美了，限定款必须拿下！”", w: { W1: 2 } },
+          { t: "“戴上它瞬间觉得自己气质提升了一个档次”", w: { W2: 2 } },
+          { t: "“想象一下把它摆在房间里每天看着心情多好”", w: { W3: 2 } },
+          { t: "“天哪它的眼睛圆溜溜的好可爱，受不了了！”", w: { W4: 2 } },
+          { t: "“大家都在夸这个超好用，能用好几年呢！”", w: { W5: 2 } },
+          { t: "“能帮我把当下这一刻留下来，太有意义了”", w: { W6: 2 } }
+        ]
+      },
+      {
+        q: "冬天起床最痛苦的那五分钟，什么东西最能拯救她？",
+        opts: [
+          { t: "想到今天要穿新衣服化美美的妆出门", w: { W1: 2 } },
+          { t: "一缕阳光照在床头的小饰品上闪闪发光", w: { W2: 2 } },
+          { t: "房间里散发的温柔让人安心的香气", w: { W3: 2 } },
+          { t: "抱着手里软绵绵毛茸茸的玩偶多蹭两分钟", w: { W4: 2 } },
+          { t: "吹头发不用等半天、洗完脸水润润的舒服感", w: { W5: 2 } },
+          { t: "窗外冬日特有的清冷空气和怀旧氛围", w: { W6: 2 } }
+        ]
+      },
+      {
+        q: "观察她的包包里，永远少不了的一件小东西是？",
+        opts: [
+          { t: "补妆用的口红和小镜子", w: { W1: 2 } },
+          { t: "装着备用耳钉或护手霜的小收纳袋", w: { W2: 2 } },
+          { t: "便携香水小样或好闻的湿巾", w: { W3: 2 } },
+          { t: "挂在拉链上的毛绒小挂件或糖果", w: { W4: 2 } },
+          { t: "充电宝、纸巾、湿巾和防晒润唇膏", w: { W5: 2 } },
+          { t: "一支好写的笔、耳机或小本子", w: { W6: 2 } }
+        ]
+      },
+      {
+        q: "如果今天她工作/学习受了点委屈心情低落，怎么安慰她最立竿见影？",
+        opts: [
+          { t: "夸她今天超级好看，带她去买支新口红开心一下", w: { W1: 2 } },
+          { t: "牵着她的手，送她一个随时能戴在身上的小约定", w: { W2: 2 } },
+          { t: "陪她在安静暖黄的灯光下聊聊天喝杯热饮", w: { W3: 2 } },
+          { t: "把她当小朋友一样抱在怀里揉揉脑袋逗她笑", w: { W4: 2 } },
+          { t: "默默帮她把所有琐事搞定，让她舒舒服服泡澡睡觉", w: { W5: 2 } },
+          { t: "带她去陌生的街道散散步，抓拍她笑起来的瞬间", w: { W6: 2 } }
+        ]
+      },
+      {
+        q: "她最受不了男生送礼物踩到哪种雷区？",
+        opts: [
+          { t: "颜色死亡、完全不衬肤色的直男审美彩妆", w: { W1: 2 } },
+          { t: "廉价粗糙、戴两天就掉色发黑的铁片饰品", w: { W2: 2 } },
+          { t: "刺鼻劣质香精味或者七彩闪烁塑料摆件", w: { W3: 2 } },
+          { t: "地摊十块钱、眼睛歪掉的盗版玩偶", w: { W4: 2 } },
+          { t: "完全没用、拆完只能放在角落吃灰的废品", w: { W5: 2 } },
+          { t: "敷衍随便买、一点专属记忆和心意都没有的礼物", w: { W6: 2 } }
+        ]
+      },
+      {
+        q: "她的穿衣和日常审美风格，最接近下面哪一组词？",
+        opts: [
+          { t: "明艳大气、精致时髦、色彩鲜明", w: { W1: 2 } },
+          { t: "温柔法式、极简高级、注重细节", w: { W2: 2 } },
+          { t: "慵懒文艺、电影感、暖调复古", w: { W3: 2 } },
+          { t: "甜美软萌、学院少女、减龄可爱", w: { W4: 2 } },
+          { t: "清爽干练、质感舒适、实用主义", w: { W5: 2 } },
+          { t: "怀旧胶片感、清新自然、不落俗套", w: { W6: 2 } }
+        ]
+      },
+      {
+        q: "假如带她去参加一个圣诞交换礼物派对，她心里最想抽到？",
+        opts: [
+          { t: "包装烫金高级的大牌美妆盲盒", w: { W1: 2 } },
+          { t: "一个小巧精美、打开会闪闪发亮的丝绒首饰盒", w: { W2: 2 } },
+          { t: "散发着温暖圣诞木质香氛的玻璃罐子", w: { W3: 2 } },
+          { t: "抱起来超级治愈的限定版毛绒公仔", w: { W4: 2 } },
+          { t: "大家公认最值钱实用、提升生活幸福感的小家电", w: { W5: 2 } },
+          { t: "一台带着底片、拆开就能立刻拍照的复古小相机", w: { W6: 2 } }
+        ]
+      },
+      {
+        q: "如果她发了一条只有 3 个字的朋友圈配图，你猜图里最可能是？",
+        opts: [
+          { t: "刚画好的精致妆容和手里的礼盒", w: { W1: 2 } },
+          { t: "锁骨或手腕在阳光下的细微光泽", w: { W2: 2 } },
+          { t: "夜晚房间里亮着的一盏温柔小灯", w: { W3: 2 } },
+          { t: "怀里抱着的毛茸茸小家伙", w: { W4: 2 } },
+          { t: "高级感满满的日常好物开箱", w: { W5: 2 } },
+          { t: "一张刚洗出来、边角微黄的拍立得合照", w: { W6: 2 } }
+        ]
+      },
+      {
+        q: "她对“鲜花”的真实态度其实是？",
+        opts: [
+          { t: "要送就送大气漂亮适合拍照的玫瑰花束", w: { W1: 2 } },
+          { t: "喜欢小巧精致的配饰配上一两支高级花", w: { W2: 2 } },
+          { t: "更喜欢能一直摆在床头的香薰或永生花", w: { W3: 2 } },
+          { t: "觉得可爱的小熊花束或草莓花束更好玩", w: { W4: 2 } },
+          { t: "觉得鲜花三天就蔫了，不如买个能用好几年的实用东西", w: { W5: 2 } },
+          { t: "喜欢把收到的花做成干花夹在日记本里做纪念", w: { W6: 2 } }
+        ]
+      },
+      {
+        q: "在你们的相处中，她哪一个瞬间让你觉得“她好可爱”？",
+        opts: [
+          { t: "涂完口红抿一下嘴然后问你“今天好不好看”", w: { W1: 2 } },
+          { t: "戴上新饰品时故意在你面前晃来晃去求夸奖", w: { W2: 2 } },
+          { t: "晚上关掉大灯只开小夜灯、窝在你怀里听歌", w: { W3: 2 } },
+          { t: "看到毛绒玩具瞬间变成五岁小朋友撒娇", w: { W4: 2 } },
+          { t: "精打细算对比测评，最后买到好物时得意的小表情", w: { W5: 2 } },
+          { t: "拿着照片回忆半年前某件小事时眼睛亮晶晶的样子", w: { W6: 2 } }
+        ]
+      },
+      {
+        q: "假如房间里突然停电一小时，她第一反应会先去找？",
+        opts: [
+          { t: "手机打开手电筒照照镜子看妆花了没", w: { W1: 2 } },
+          { t: "摸摸脖子上或手腕上的东西还在不在", w: { W2: 2 } },
+          { t: "点亮床头早就备好的香薰蜡烛，反而觉得好浪漫", w: { W3: 2 } },
+          { t: "摸黑抱紧床上的玩偶或者拉住你的胳膊", w: { W4: 2 } },
+          { t: "立刻去拿早就充满电的大容量充电宝", w: { W5: 2 } },
+          { t: "感叹一句“这画面太有电影感了”，想记录下来", w: { W6: 2 } }
+        ]
+      },
+      {
+        q: "如果用一种颜色代表她收到圣诞礼物时的心情，你选？",
+        opts: [
+          { t: "耀眼的浆果红", w: { W1: 2 } },
+          { t: "温柔的香槟金", w: { W2: 2 } },
+          { t: "温暖的琥珀橘", w: { W3: 2 } },
+          { t: "软糯的奶油粉", w: { W4: 2 } },
+          { t: "清爽的珍珠白", w: { W5: 2 } },
+          { t: "复古的莫兰迪蓝", w: { W6: 2 } }
+        ]
+      },
+      {
+        q: "她平时关注最多的博主或内容类型是？",
+        opts: [
+          { t: "美妆试色、穿搭显瘦教程、节日妆容", w: { W1: 2 } },
+          { t: "轻奢珠宝搭配、极简生活美学", w: { W2: 2 } },
+          { t: "独居房间改造、香氛测评、氛围感 Vlog", w: { W3: 2 } },
+          { t: "萌宠日常、可爱手账、迪士尼/盲盒攻略", w: { W4: 2 } },
+          { t: "护肤成分党测评、好物拔草避雷", w: { W5: 2 } },
+          { t: "胶片摄影调色、旅行小众打卡、书影推荐", w: { W6: 2 } }
+        ]
+      },
+      {
+        q: "你希望她每天看到你送的礼物时，心里想的是？",
+        opts: [
+          { t: "“每次涂上它，都会想到他夸我漂亮的样子”", w: { W1: 2 } },
+          { t: "“贴身戴着它，就像他一直陪在身边”", w: { W2: 2 } },
+          { t: "“下班回到家点亮它，一天的疲惫都没了”", w: { W3: 2 } },
+          { t: "“他果然最宠我，把我当成小孩一样疼”", w: { W4: 2 } },
+          { t: "“天哪也太好用了吧，真的超级贴心！”", w: { W5: 2 } },
+          { t: "“我们以后还要一起拍好多好多照片！”", w: { W6: 2 } }
+        ]
+      },
+      {
+        q: "如果你的预算充足，她最不可能拒绝哪一项升级？",
+        opts: [
+          { t: "从单支口红升级成全套圣诞限定礼盒", w: { W1: 2 } },
+          { t: "从普通饰品升级成经典 K 金小钻项链", w: { W2: 2 } },
+          { t: "从单支香薰升级成高颜值融蜡灯全套礼盒", w: { W3: 2 } },
+          { t: "从小挂件升级成抱满怀的正版限量公仔", w: { W4: 2 } },
+          { t: "从基础护发升级成一台高速吹风机或美容仪", w: { W5: 2 } },
+          { t: "从普通相册升级成一套拍立得相机加十盒相纸", w: { W6: 2 } }
+        ]
+      },
+      {
+        q: "圣诞节前一周，如果她在逛街时突然停下脚步多看了两眼某样东西，那最可能是？",
+        opts: [
+          { t: "橱窗里亮晶晶的圣诞限定彩妆海报", w: { W1: 2 } },
+          { t: "玻璃柜里精致闪耀的锁骨链", w: { W2: 2 } },
+          { t: "门口散发着松木和柑橘香气的香氛店", w: { W3: 2 } },
+          { t: "货架上戴着圣诞帽的小熊公仔", w: { W4: 2 } },
+          { t: "体验区里被大家围观的高科技吹风机", w: { W5: 2 } },
+          { t: "摆着一排复古相机的文创柜台", w: { W6: 2 } }
+        ]
+      },
+      {
+        q: "收到礼物后她发给闺蜜炫耀的第一句话，你觉得最像哪句？",
+        opts: [
+          { t: "“快看！他居然挑中了这么显白的圣诞限定色！”", w: { W1: 2 } },
+          { t: "“你看这条链子戴在我脖子上是不是超温柔！”", w: { W2: 2 } },
+          { t: "“绝了，这个灯一开我房间瞬间变身小酒馆！”", w: { W3: 2 } },
+          { t: "“啊啊啊啊他给我买了一只超软超大的玩偶！”", w: { W4: 2 } },
+          { t: "“救命这个真的好好用，他比我还懂生活！”", w: { W5: 2 } },
+          { t: "“走，周末带你们去拍照，我有新装备啦！”", w: { W6: 2 } }
+        ]
+      },
+      {
+        q: "最后闭眼想象她拆开礼物的那一秒，空气里是什么感觉？",
+        bonus: true,
+        opts: [
+          { t: "闪耀夺目的惊艳感", w: { W1: 3 } },
+          { t: "细腻克制的心动感", w: { W2: 3 } },
+          { t: "温暖浪漫的松弛感", w: { W3: 3 } },
+          { t: "扑面而来的少女心", w: { W4: 3 } },
+          { t: "踏实被宠的幸福感", w: { W5: 3 } },
+          { t: "温柔定格的时光感", w: { W6: 3 } }
+        ]
+      }
+    ];
+
+    const state = {
+      edition: null, // 'male' | 'female'
+      currentIndex: 0,
+      answers: [], // array of selected option index (0..5)
+      isAdvancing: false,
+      lastComputed: null
+    };
+
+    const views = {
+      home: document.getElementById("view-home"),
+      quiz: document.getElementById("view-quiz"),
+      unboxing: document.getElementById("view-unboxing"),
+      result: document.getElementById("view-result")
+    };
+
+    function showView(name) {
+      Object.keys(views).forEach(k => {
+        views[k].classList.toggle("active", k === name);
+      });
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function getQuestions() {
+      return state.edition === "male" ? MALE_QUESTIONS : FEMALE_QUESTIONS;
+    }
+
+    function getCatalog() {
+      return state.edition === "male" ? MALE_RESULTS : FEMALE_RESULTS;
+    }
+
+    function startQuiz(edition) {
+      state.edition = edition;
+      state.currentIndex = 0;
+      state.answers = [];
+      state.isAdvancing = false;
+      state.lastComputed = null;
+      document.getElementById("quiz-edition-label").textContent =
+        edition === "male" ? "送男生圣诞礼物 · 男版" : "送女生圣诞礼物 · 女版";
+      renderQuestion();
+      showView("quiz");
+    }
+
+    function renderQuestion() {
+      const questions = getQuestions();
+      const idx = state.currentIndex;
+      const item = questions[idx];
+      const total = questions.length;
+
+      document.getElementById("quiz-progress-text").textContent = `${idx + 1} / ${total}`;
+      document.getElementById("quiz-progress-bar").style.width = `${((idx + 1) / total) * 100}%`;
+      document.getElementById("q-number-badge").textContent = `QUESTION ${String(idx + 1).padStart(2, "0")}`;
+      document.getElementById("q-bonus-badge").style.display = item.bonus ? "inline-block" : "none";
+      document.getElementById("q-text").textContent = item.q;
+
+      const listEl = document.getElementById("options-list");
+      listEl.innerHTML = "";
+      const letters = ["A", "B", "C", "D", "E", "F"];
+      const prevSelected = state.answers[idx];
+
+      item.opts.forEach((opt, optIdx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "option-btn" + (prevSelected === optIdx ? " selected" : "");
+        btn.innerHTML = `
+          <span class="option-letter">${letters[optIdx]}</span>
+          <span>${opt.t}</span>
+        `;
+        btn.addEventListener("click", () => handleSelectOption(optIdx, btn));
+        listEl.appendChild(btn);
+      });
+
+      document.getElementById("btn-prev-question").disabled = idx === 0;
+    }
+
+    function handleSelectOption(optIdx, btnEl) {
+      if (state.isAdvancing) return;
+      state.isAdvancing = true;
+      state.answers[state.currentIndex] = optIdx;
+
+      const allBtns = document.querySelectorAll("#options-list .option-btn");
+      allBtns.forEach(b => b.classList.remove("selected"));
+      btnEl.classList.add("selected");
+
+      setTimeout(() => {
+        const questions = getQuestions();
+        if (state.currentIndex < questions.length - 1) {
+          state.currentIndex += 1;
+          state.isAdvancing = false;
+          renderQuestion();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        } else {
+          state.isAdvancing = false;
+          finishQuiz();
+        }
+      }, 210);
+    }
+
+    function finishQuiz() {
+      showView("unboxing");
+      const computed = computeResults();
+      state.lastComputed = computed;
+      setTimeout(() => {
+        renderResult(computed);
+        showView("result");
+      }, 950);
+    }
+
+    function computeResults() {
+      const questions = getQuestions();
+      const catalog = getCatalog();
+      const dims = Object.keys(catalog);
+
+      const scores = {};
+      const maxPossible = {};
+      const bonusWeight = {};
+
+      dims.forEach(d => {
+        scores[d] = 0;
+        maxPossible[d] = 0;
+        bonusWeight[d] = 0;
+      });
+
+      questions.forEach((qItem, qIdx) => {
+        const maxInQ = {};
+        dims.forEach(d => { maxInQ[d] = 0; });
+        qItem.opts.forEach(opt => {
+          Object.entries(opt.w).forEach(([d, val]) => {
+            if (val > maxInQ[d]) maxInQ[d] = val;
+          });
+        });
+        dims.forEach(d => { maxPossible[d] += maxInQ[d]; });
+
+        const chosenIdx = state.answers[qIdx];
+        if (typeof chosenIdx === "number" && qItem.opts[chosenIdx]) {
+          Object.entries(qItem.opts[chosenIdx].w).forEach(([d, val]) => {
+            scores[d] += val;
+            if (qItem.bonus) bonusWeight[d] += val;
+          });
+        }
+      });
+
+      // Sort dimensions by total score, then intuition bonus, then order
+      const ranked = dims
+        .map(d => {
+          const maxP = Math.max(1, maxPossible[d]);
+          const ratio = scores[d] / maxP;
+          const formulaPct = Math.min(98, Math.round(60 + ratio * 38));
+          return {
+            dim: d,
+            score: scores[d],
+            maxPossible: maxP,
+            ratio,
+            formulaPct,
+            bonus: bonusWeight[d]
+          };
+        })
+        .sort((a, b) => {
+          if (b.score !== a.score) return b.score - a.score;
+          if (b.bonus !== a.bonus) return b.bonus - a.bonus;
+          return b.ratio - a.ratio;
+        });
+
+      const top = ranked[0];
+      const alt1 = ranked[1];
+      const alt2 = ranked[2];
+
+      // Guarantee primary in 85%-98%, alternatives in 65%-84% with clear ordering
+      const topPct = Math.min(98, Math.max(85, top.formulaPct >= 85 ? top.formulaPct : Math.round(85 + top.ratio * 13)));
+
+      const rel1 = top.score > 0 ? alt1.score / top.score : 0.72;
+      const rel2 = top.score > 0 ? alt2.score / top.score : 0.62;
+
+      let alt1Pct = Math.round(65 + rel1 * 19);
+      alt1Pct = Math.min(84, Math.max(67, Math.min(topPct - 5, alt1Pct)));
+
+      let alt2Pct = Math.round(65 + rel2 * 17);
+      alt2Pct = Math.min(alt1Pct - 3, Math.max(65, alt2Pct));
+
+      return {
+        edition: state.edition,
+        top: { ...catalog[top.dim], pct: topPct },
+        alts: [
+          { ...catalog[alt1.dim], pct: alt1Pct },
+          { ...catalog[alt2.dim], pct: alt2Pct }
+        ]
+      };
+    }
+
+    function renderResult(res) {
+      document.getElementById("res-top-pct").textContent = `${res.top.pct}%`;
+      document.getElementById("res-top-gift").textContent = res.top.name;
+      document.getElementById("res-top-vibe").textContent = `风格流派：${res.top.vibe}`;
+      document.getElementById("res-top-reading").textContent = res.top.reading;
+      document.getElementById("res-top-tip").textContent = res.top.tip;
+
+      const altListEl = document.getElementById("res-alt-list");
+      altListEl.innerHTML = "";
+      const rankLabels = ["备选一", "备选二"];
+      res.alts.forEach((alt, i) => {
+        const card = document.createElement("div");
+        card.className = "alt-card";
+        card.innerHTML = `
+          <div class="alt-info">
+            <div class="alt-rank">${rankLabels[i]} · ${alt.vibe}</div>
+            <h3 class="alt-gift-name">${alt.name}</h3>
+            <p class="alt-note">${alt.tip}</p>
+          </div>
+          <div class="alt-pct">${alt.pct}%</div>
+        `;
+        altListEl.appendChild(card);
+      });
+
+      const switchBtn = document.getElementById("btn-switch-edition");
+      switchBtn.textContent = res.edition === "male" ? "换测女生版" : "换测男生版";
+    }
+
+    /* Canvas Poster Generation (Zero external dependencies) */
+    function wrapCanvasText(ctx, text, x, y, maxWidth, lineHeight) {
+      const chars = Array.from(text);
+      let line = "";
+      let currY = y;
+      for (let i = 0; i < chars.length; i++) {
+        const testLine = line + chars[i];
+        if (ctx.measureText(testLine).width > maxWidth && i > 0) {
+          ctx.fillText(line, x, currY);
+          line = chars[i];
+          currY += lineHeight;
+        } else {
+          line = testLine;
+        }
+      }
+      if (line) {
+        ctx.fillText(line, x, currY);
+        currY += lineHeight;
+      }
+      return currY;
+    }
+
+    function drawRoundRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+
+    function generatePosterDataUrl() {
+      const res = state.lastComputed;
+      if (!res) return "";
+
+      const canvas = document.createElement("canvas");
+      const W = 900;
+      const H = 1380;
+      canvas.width = W;
+      canvas.height = H;
+      const ctx = canvas.getContext("2d");
+
+      // Velvet Green Background
+      const bgGrad = ctx.createLinearGradient(0, 0, 0, H);
+      bgGrad.addColorStop(0, "#1C503B");
+      bgGrad.addColorStop(0.5, "#133A2A");
+      bgGrad.addColorStop(1, "#0B2319");
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, W, H);
+
+      // Subtle snow/gold dots
+      for (let i = 0; i < 65; i++) {
+        const sx = ((i * 137) % (W - 40)) + 20;
+        const sy = ((i * 211) % (H - 40)) + 20;
+        ctx.fillStyle = i % 2 === 0 ? "rgba(243, 229, 171, 0.22)" : "rgba(255, 253, 249, 0.14)";
+        ctx.beginPath();
+        ctx.arc(sx, sy, (i % 3) + 1.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Outer Champagne Gold Frame
+      ctx.strokeStyle = "#D4AF37";
+      ctx.lineWidth = 3;
+      drawRoundRect(ctx, 28, 28, W - 56, H - 56, 28);
+      ctx.stroke();
+
+      // Header
+      ctx.fillStyle = "#F3E5AB";
+      ctx.font = "bold 24px -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif";
+      ctx.textAlign = "center";
+      const edTitle = res.edition === "male" ? "圣诞礼物心意匹配测试 · 送男生版" : "圣诞礼物心意匹配测试 · 送女生版";
+      ctx.fillText(edTitle, W / 2, 86);
+
+      ctx.fillStyle = "#FFFDF9";
+      ctx.font = "900 42px -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif";
+      ctx.fillText("🎄 圣诞盲盒已揭晓", W / 2, 142);
+
+      // Draw Chibi + Gift Icon emblem on poster
+      ctx.save();
+      ctx.translate(W / 2 - 44, 172);
+      ctx.fillStyle = "#1C503B";
+      ctx.strokeStyle = "#D4AF37";
+      ctx.lineWidth = 3;
+      drawRoundRect(ctx, 8, 30, 72, 52, 10);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = "#D4AF37";
+      ctx.fillRect(38, 30, 12, 52);
+      ctx.fillStyle = "#133A2A";
+      drawRoundRect(ctx, 2, 18, 84, 16, 6);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = "#F3E5AB";
+      ctx.fillRect(38, 18, 12, 16);
+      ctx.beginPath();
+      ctx.arc(44, 14, 7, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      // Primary Card
+      const cardX = 56;
+      const cardY = 285;
+      const cardW = W - 112;
+      const cardH = 565;
+      ctx.fillStyle = "#FFFDF9";
+      drawRoundRect(ctx, cardX, cardY, cardW, cardH, 26);
+      ctx.fill();
+      ctx.strokeStyle = "#D4AF37";
+      ctx.lineWidth = 3.5;
+      ctx.stroke();
+
+      // Badge & Percentage
+      ctx.fillStyle = "#133A2A";
+      drawRoundRect(ctx, cardX + 34, cardY + 34, 210, 42, 21);
+      ctx.fill();
+      ctx.fillStyle = "#F3E5AB";
+      ctx.font = "bold 20px -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("🎁 最佳天命答案", cardX + 139, cardY + 62);
+
+      ctx.textAlign = "right";
+      ctx.fillStyle = "#9E2A2B";
+      ctx.font = "900 46px -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif";
+      ctx.fillText(`匹配度 ${res.top.pct}%`, cardX + cardW - 34, cardY + 72);
+
+      // Gift Name
+      ctx.textAlign = "left";
+      ctx.fillStyle = "#0B2319";
+      ctx.font = "900 34px -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif";
+      let nextY = wrapCanvasText(ctx, res.top.name, cardX + 34, cardY + 132, cardW - 68, 46);
+
+      // Vibe Pill
+      ctx.fillStyle = "#8A6B16";
+      ctx.font = "bold 20px -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif";
+      ctx.fillText(`✦ ${res.top.vibe}`, cardX + 34, nextY + 12);
+      nextY += 46;
+
+      // Reading Box
+      ctx.fillStyle = "rgba(19, 58, 42, 0.06)";
+      drawRoundRect(ctx, cardX + 34, nextY, cardW - 68, 134, 14);
+      ctx.fill();
+      ctx.fillStyle = "#133A2A";
+      ctx.font = "bold 20px -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif";
+      ctx.fillText("💭 心理解读", cardX + 52, nextY + 32);
+      ctx.fillStyle = "#1D2B24";
+      ctx.font = "normal 22px -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif";
+      wrapCanvasText(ctx, res.top.reading, cardX + 52, nextY + 66, cardW - 104, 32);
+
+      nextY += 152;
+      // Tip Box
+      ctx.fillStyle = "rgba(212, 175, 55, 0.16)";
+      drawRoundRect(ctx, cardX + 34, nextY, cardW - 68, 134, 14);
+      ctx.fill();
+      ctx.fillStyle = "#7D5E0D";
+      ctx.font = "bold 20px -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif";
+      ctx.fillText("✨ 送礼小心机", cardX + 52, nextY + 32);
+      ctx.fillStyle = "#1D2B24";
+      ctx.font = "normal 22px -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif";
+      wrapCanvasText(ctx, res.top.tip, cardX + 52, nextY + 66, cardW - 104, 32);
+
+      // Alternatives Title
+      ctx.textAlign = "left";
+      ctx.fillStyle = "#F3E5AB";
+      ctx.font = "bold 24px -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif";
+      ctx.fillText("高契合备选清单", cardX, 905);
+
+      const altLabels = ["备选一", "备选二"];
+      res.alts.forEach((alt, idx) => {
+        const ay = 930 + idx * 145;
+        ctx.fillStyle = "rgba(255, 253, 249, 0.96)";
+        drawRoundRect(ctx, cardX, ay, cardW, 124, 18);
+        ctx.fill();
+        ctx.strokeStyle = "#D4AF37";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        ctx.textAlign = "left";
+        ctx.fillStyle = "#133A2A";
+        ctx.font = "bold 19px -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif";
+        ctx.fillText(`${altLabels[idx]} · ${alt.vibe}`, cardX + 28, ay + 40);
+
+        ctx.fillStyle = "#0B2319";
+        ctx.font = "800 25px -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif";
+        wrapCanvasText(ctx, alt.name, cardX + 28, ay + 78, cardW - 180, 32);
+
+        ctx.fillStyle = "#133A2A";
+        drawRoundRect(ctx, cardX + cardW - 134, ay + 32, 108, 60, 14);
+        ctx.fill();
+        ctx.fillStyle = "#F3E5AB";
+        ctx.textAlign = "center";
+        ctx.font = "900 28px -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif";
+        ctx.fillText(`${alt.pct}%`, cardX + cardW - 80, ay + 72);
+      });
+
+      // Footer
+      ctx.textAlign = "center";
+      ctx.fillStyle = "rgba(243, 229, 171, 0.78)";
+      ctx.font = "normal 20px -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif";
+      ctx.fillText("圣诞快乐 · 愿每一份心意都恰好落进心坎里", W / 2, 1298);
+
+      return canvas.toDataURL("image/png");
+    }
+
+    /* Event Listeners */
+    document.getElementById("btn-start-male").addEventListener("click", () => startQuiz("male"));
+    document.getElementById("btn-start-female").addEventListener("click", () => startQuiz("female"));
+
+    document.getElementById("btn-quit-quiz").addEventListener("click", () => showView("home"));
+    document.getElementById("btn-prev-question").addEventListener("click", () => {
+      if (state.currentIndex > 0 && !state.isAdvancing) {
+        state.currentIndex -= 1;
+        renderQuestion();
+      }
+    });
+
+    document.getElementById("btn-retry-same").addEventListener("click", () => {
+      startQuiz(state.edition);
+    });
+
+    document.getElementById("btn-switch-edition").addEventListener("click", () => {
+      startQuiz(state.edition === "male" ? "female" : "male");
+    });
+
+    const modalEl = document.getElementById("poster-modal");
+    const posterImgEl = document.getElementById("poster-preview-img");
+    let currentPosterUrl = "";
+
+    document.getElementById("btn-gen-poster").addEventListener("click", () => {
+      currentPosterUrl = generatePosterDataUrl();
+      if (!currentPosterUrl) return;
+      posterImgEl.src = currentPosterUrl;
+      modalEl.classList.add("open");
+    });
+
+    document.getElementById("btn-close-modal").addEventListener("click", () => {
+      modalEl.classList.remove("open");
+    });
+
+    modalEl.addEventListener("click", (e) => {
+      if (e.target === modalEl) modalEl.classList.remove("open");
+    });
+
+    document.getElementById("btn-download-poster").addEventListener("click", () => {
+      if (!currentPosterUrl) return;
+      const a = document.createElement("a");
+      a.href = currentPosterUrl;
+      a.download = state.edition === "male" ? "圣诞礼物匹配结果-男版.png" : "圣诞礼物匹配结果-女版.png";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    });
+  </script>
+</body>
+</html>
